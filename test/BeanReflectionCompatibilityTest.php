@@ -137,6 +137,30 @@ final class BeanReflectionCompatibilityTest extends TestCase
         }
         self::assertSame($expected, $actual);
     }
+
+    public function testToArraySerializesNestedBeanListsAndSupportsSafeAccess(): void
+    {
+        $holder = new ReflectionListHolderBean([
+            'title' => '中文标题/路径',
+            'items' => [
+                new ReflectionLeafBean(['value' => 'first']),
+                new ReflectionLeafBean(['value' => 'second']),
+            ],
+        ]);
+        self::assertSame(
+            ['title' => '中文标题/路径', 'items' => [['value' => 'first'], ['value' => 'second']]],
+            $holder->toArray()
+        );
+        self::assertStringContainsString('中文标题/路径', (string)$holder);
+
+        // 未初始化的强类型属性通过 getProperty 读取返回 null，不抛 Error
+        $uninit = new ReflectionUninitializedBean();
+        self::assertNull($uninit->getProperty('required'));
+
+        // 绕过构造函数实例化后调用 toArray 依然安全
+        $bare = (new \ReflectionClass(ReflectionLeafBean::class))->newInstanceWithoutConstructor();
+        self::assertSame(['value' => 'default'], $bare->toArray());
+    }
 }
 
 class ReflectionParentBean extends SplBean
@@ -222,4 +246,10 @@ class ReflectionReenterBean extends SplBean
 {
     #[ReflectionReenterAttribute(ReflectionLeafBean::class)]
     public ?ReflectionLeafBean $child;
+}
+
+class ReflectionListHolderBean extends SplBean
+{
+    public string $title = '';
+    public array $items = [];
 }

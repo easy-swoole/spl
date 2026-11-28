@@ -121,6 +121,23 @@ final class BeanTest extends TestCase
         self::assertInstanceOf(AddressBean::class, $bean->address);
         self::assertInstanceOf(JsonValue::class, $bean->metadata);
         self::assertSame([], $bean->metadata->value);
+
+        // 显式传 null 同样创建默认对象（含构造与 restore）
+        $fromNull = new DefaultsBean(['address' => null, 'metadata' => null]);
+        self::assertInstanceOf(AddressBean::class, $fromNull->address);
+        self::assertSame('', $fromNull->address->city);
+        self::assertInstanceOf(JsonValue::class, $fromNull->metadata);
+        self::assertSame([], $fromNull->metadata->value);
+
+        $fromNull->address->city = 'Xiamen';
+        $fromNull->restore(['address' => null]);
+        self::assertSame('', $fromNull->address->city);
+    }
+
+    public function testAbstractSplBeanTargetIsRejectedByConvertBean(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new ConvertBean(AbstractTargetBean::class);
     }
 
     public function testInterfaceConverterMatchesFastDbRoundTripContract(): void
@@ -257,4 +274,9 @@ final class UnannotatedValue
     {
         return 'must not be called';
     }
+}
+
+abstract class AbstractTargetBean extends SplBean
+{
+    public string $name = '';
 }
