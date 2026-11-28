@@ -235,5 +235,7 @@ class StringTest extends TestCase {
     {
         $this->assertSame('a?b + c', (string)(new SplString('? + ?'))->replaceArray('?', ['a?b', 'c']));
         $this->assertSame('1 + ?', (string)(new SplString('? + ?'))->replaceArray('?', ['1']));
+        $this->assertSame('1-2-3', (string)(new SplString('?-?-?'))->replaceArray('?', ['a' => '1', 'b' => '2', 'c' => '3']));
+        $this->assertSame('? + 2', (string)(new SplString('? + ?'))->replaceArray('?', [null, '2']));
     }
 }

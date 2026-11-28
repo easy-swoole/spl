@@ -160,6 +160,14 @@ final class BeanReflectionCompatibilityTest extends TestCase
         // 绕过构造函数实例化后调用 toArray 依然安全
         $bare = (new \ReflectionClass(ReflectionLeafBean::class))->newInstanceWithoutConstructor();
         self::assertSame(['value' => 'default'], $bare->toArray());
+
+        // 数组属性中包含引用元素时，toArray() 不得改写外部引用变量
+        $child = new ReflectionLeafBean(['value' => 'keep-object']);
+        $refHolder = new ReflectionListHolderBean();
+        $refHolder->items = [&$child];
+        self::assertSame([['value' => 'keep-object']], $refHolder->toArray()['items']);
+        self::assertInstanceOf(ReflectionLeafBean::class, $child);
+        self::assertSame('keep-object', $child->value);
     }
 }
 

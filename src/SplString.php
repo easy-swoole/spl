@@ -245,11 +245,16 @@ class SplString extends SplStream
             return $this;
         }
         $segments = explode($search, $this->__toString());
-        $result = array_shift($segments);
-        foreach ($segments as $segment) {
-            $result .= (array_shift($replace) ?? $search) . $segment;
+        $segmentCount = count($segments);
+        if ($segmentCount === 1) {
+            return $this;
         }
-        return $this->setString($result);
+        $replacements = array_values($replace);
+        $parts = [$segments[0]];
+        for ($i = 1; $i < $segmentCount; $i++) {
+            $parts[] = ($replacements[$i - 1] ?? $search) . $segments[$i];
+        }
+        return $this->setString(implode('', $parts));
     }
 
     /**

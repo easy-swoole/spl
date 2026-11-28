@@ -142,11 +142,12 @@ class SplBean implements \JsonSerializable
             return $value->toValue();
         }
         if (is_array($value)) {
+            // 构建新数组，避免原地写回穿透修改含引用元素（&$var）的外部变量。
+            $result = [];
             foreach ($value as $k => $item) {
-                if (is_object($item) || is_array($item)) {
-                    $value[$k] = self::serializeValue($item);
-                }
+                $result[$k] = (is_object($item) || is_array($item)) ? self::serializeValue($item) : $item;
             }
+            return $result;
         }
         return $value;
     }
@@ -223,8 +224,12 @@ class SplBean implements \JsonSerializable
     private static function convertListValue(ConvertBeanList $convert, string $key, mixed $val): array
     {
         if (is_string($val)) {
-            $decoded = json_decode($val, true);
-            if (!is_array($decoded)) {
+            $trimmed = ltrim($val);
+            if ($trimmed === '' || $trimmed[0] !== '[') {
+                throw new \InvalidArgumentException("data for property {$key} at class {$convert->className} not a json array format");
+            }
+            $decoded = json_decode($trimmed, true);
+            if (!is_array($decoded) || !array_is_list($decoded)) {
                 throw new \InvalidArgumentException("data for property {$key} at class {$convert->className} not a json array format");
             }
             $val = $decoded;

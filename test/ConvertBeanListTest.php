@@ -88,6 +88,18 @@ final class ConvertBeanListTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         new ListOrderBean(['items' => 'not-json']);
     }
+
+    public function testJsonObjectStringIsRejectedForConvertBeanList(): void
+    {
+        foreach (['{}', '{"first":{"id":9,"name":"obj"}}'] as $jsonObject) {
+            try {
+                new ListOrderBean(['items' => $jsonObject]);
+                self::fail('Expected JSON object string to be rejected by ConvertBeanList');
+            } catch (\InvalidArgumentException $e) {
+                self::assertStringContainsString('not a json array format', $e->getMessage());
+            }
+        }
+    }
 }
 
 class ListItemBean extends SplBean
