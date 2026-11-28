@@ -46,4 +46,20 @@ class FileStreamTest extends TestCase {
         $this->expectException(\InvalidArgumentException::class);
         new SplFileStream('./test.txt', 'invalid');
     }
+
+    public function testLockAndUnlockOnClosedStreamThrowRuntimeException(): void
+    {
+        $fileStream = new SplFileStream('./test.txt');
+        $fileStream->close();
+
+        try {
+            $fileStream->lock();
+            $this->fail('Expected lock() on closed stream to throw');
+        } catch (\RuntimeException) {
+            $this->addToAssertionCount(1);
+        }
+
+        $this->expectException(\RuntimeException::class);
+        $fileStream->unlock();
+    }
 }

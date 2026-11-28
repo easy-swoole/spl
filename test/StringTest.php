@@ -227,5 +227,13 @@ class StringTest extends TestCase {
 
         $this->assertTrue($string->startsWith(['draft-', 'release-']));
         $this->assertTrue($string->endsWith(['.tar', '.zip']));
+        $this->assertFalse((new SplString(''))->startsWith(''));
+        $this->assertFalse((new SplString(''))->endsWith(''));
+    }
+
+    public function testReplaceArrayDoesNotReReplaceInsertedSearchTokens(): void
+    {
+        $this->assertSame('a?b + c', (string)(new SplString('? + ?'))->replaceArray('?', ['a?b', 'c']));
+        $this->assertSame('1 + ?', (string)(new SplString('? + ?'))->replaceArray('?', ['1']));
     }
 }

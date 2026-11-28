@@ -27,11 +27,19 @@ class SplFileStream extends SplStream
 
     public function lock(int $mode = LOCK_EX): bool
     {
-        return flock($this->getStreamResource(), $mode);
+        $stream = $this->getStreamResource();
+        if (!is_resource($stream)) {
+            throw new \RuntimeException('Cannot lock a detached stream');
+        }
+        return flock($stream, $mode);
     }
 
     public function unlock(int $mode = LOCK_UN): bool
     {
-        return flock($this->getStreamResource(), $mode);
+        $stream = $this->getStreamResource();
+        if (!is_resource($stream)) {
+            throw new \RuntimeException('Cannot unlock a detached stream');
+        }
+        return flock($stream, $mode);
     }
 }

@@ -279,15 +279,12 @@ class SplArray extends \ArrayObject
                     }
                     $parser($ch, $v);
                 } else {
-                    if (is_numeric($k)) {
-                        $xml->addChild($subArrayItemKey, (string)$v);
+                    $nodeName = is_numeric($k) ? $subArrayItemKey : $k;
+                    if ($CD_DATA) {
+                        $n = $xml->addChild($nodeName);
+                        $n->addCData((string)$v);
                     } else {
-                        if ($CD_DATA) {
-                            $n = $xml->addChild($k);
-                            $n->addCData((string)$v);
-                        } else {
-                            $xml->addChild($k, (string)$v);
-                        }
+                        $xml->addChild($nodeName, htmlspecialchars((string)$v, ENT_XML1 | ENT_COMPAT, 'UTF-8'));
                     }
                 }
             }

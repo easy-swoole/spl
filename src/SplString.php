@@ -241,10 +241,15 @@ class SplString extends SplStream
      */
     public function replaceArray( string $search, array $replace ) : SplString
     {
-        foreach( $replace as $value ){
-            $this->setString( $this->replaceFirst( $search, $value ) );
+        if ($search === '') {
+            return $this;
         }
-        return $this;
+        $segments = explode($search, $this->__toString());
+        $result = array_shift($segments);
+        foreach ($segments as $segment) {
+            $result .= (array_shift($replace) ?? $search) . $segment;
+        }
+        return $this->setString($result);
     }
 
     /**
@@ -331,9 +336,10 @@ class SplString extends SplStream
      */
     public function endsWith(string|array $needles): bool
     {
+        $str = $this->__toString();
         foreach ((array)$needles as $needle) {
             $needle = (string)$needle;
-            if (substr($this->__toString(), -strlen($needle)) === $needle) {
+            if ($needle !== '' && str_ends_with($str, $needle)) {
                 return true;
             }
         }
@@ -343,15 +349,15 @@ class SplString extends SplStream
     /**
      * 确定给定的字符串是否从给定的子字符串开始
      *
-     * @param  string       $haystack
      * @param  string|array $needles
      * @return bool
      */
     public function startsWith(string|array $needles): bool
     {
+        $str = $this->__toString();
         foreach ((array)$needles as $needle) {
             $needle = (string)$needle;
-            if ($needle !== '' && substr($this->__toString(), 0, strlen($needle)) === $needle) {
+            if ($needle !== '' && str_starts_with($str, $needle)) {
                 return true;
             }
         }

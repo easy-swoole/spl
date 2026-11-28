@@ -559,4 +559,22 @@ class ArrayTest extends TestCase {
             fclose($resource);
         }
     }
+
+    public function testXmlEscapesSpecialCharactersAndSupportsNumericCData(): void
+    {
+        $array = new SplArray([
+            'url' => 'https://a.com?x=1&y=2',
+            'tags' => ['a&b', '<tag>'],
+        ]);
+
+        $this->assertSame(
+            "<xml><url>https://a.com?x=1&amp;y=2</url><tags><item>a&amp;b</item><item>&lt;tag&gt;</item></tags></xml>\n",
+            $array->toXML()
+        );
+
+        $this->assertSame(
+            "<xml><url><![CDATA[https://a.com?x=1&y=2]]></url><tags><item><![CDATA[a&b]]></item><item><![CDATA[<tag>]]></item></tags></xml>\n",
+            $array->toXML(true)
+        );
+    }
 }
